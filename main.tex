@@ -1,0 +1,540 @@
+\documentclass[12pt, letterpaper]{article}
+
+% --- PACKAGES ---
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{enumitem} % Required for custom list formatting
+\usepackage{tikz}
+\usepackage{subcaption}
+\usetikzlibrary{decorations.pathmorphing} % Required for the squiggly 'snake' arrow
+\usetikzlibrary{decorations.pathreplacing} % REQUIRED for the curly 'brace'
+
+% --- PREAMBLE (Add these to your document header) ---
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{subcaption}
+
+% Define colors for the cavity lengths
+\definecolor{shortColor}{RGB}{200, 0, 0}   % Red for Short Cavity
+\definecolor{longColor}{RGB}{0, 0, 200}    % Blue for Long Cavity
+
+% Custom command to crop images to a square shape
+% Usage: \squareimage{filename}
+\newcommand{\squareimage}[1]{%
+    \begin{tikzpicture}
+        % Define the clipping path (a square)
+        \clip (0,0) rectangle (3.2cm, 3.2cm); 
+        % Place the image centered, scaled by height to fill the square
+        \node[anchor=center, inner sep=0] at (1.6cm, 1.6cm) 
+        {\includegraphics[height=3.2cm]{#1}}; 
+    \end{tikzpicture}%
+}
+
+\setlength{\parindent}{0pt}
+
+% --- COLOR SETUP FOR GRADING ---
+% Based on Manual2025_Cavity.pdf:
+% "All questions... labeled with red upper-case letters... are for marks." 
+% "Those which are labeled with blue lower-case roman numerals... are for bonus points." 
+
+\definecolor{RequiredColor}{RGB}{220, 0, 0} % Red for Required (A, B, C)
+\definecolor{BonusColor}{RGB}{0, 0, 200}    % Blue for Bonus (i, ii, iii)
+
+% --- NEW CUSTOM LIST ENVIRONMENT ---
+% This creates a list called "labquestions"
+% 'leftmargin=3em' creates the indentation (hanging indent)
+% 'itemsep=1em' adds the blank space between questions
+\newenvironment{labquestions}
+    {\begin{description}[style=multiline, leftmargin=3em, font=\normalfont, itemsep=1em]}
+    {\end{description}}
+
+% --- UPDATED COMMANDS ---
+% These now work as items inside the list
+\newcommand{\required}[1]{\item[\textcolor{RequiredColor}{(#1)}]}
+\newcommand{\bonus}[1]{\item[\textcolor{BonusColor}{(#1)}]}
+
+% --- HEADER/FOOTER ---
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Phys 408: Cavity Lab}
+\rhead{Kirkwood, Kristopher}
+\cfoot{\thepage}
+
+% --- TITLE DATA [cite: 73-84] ---
+\title{Observing Cavity Resonance and Mode Structure in a Fabry-Perot Interferometer}
+\author{
+    \large Kirkwood, Kristopher (91311969) \\
+    \\
+    February 11, 2026 \\
+}
+\date{}
+
+\begin{document}
+
+% --- PAGE 1: TITLE & ABSTRACT [cite: 101] ---
+\maketitle
+\thispagestyle{empty}
+\underline{Lab Name:} Cavity Optics \\
+\underline{Lab Station:} PHAS-OPTICS3 \\
+\underline{Lab Section:} L2B \\
+\underline{Assigned TA:} Sören Mahr \\
+\underline{Lab \#:} 1st \\
+\underline{Note to teaching team:} Thank you for your guidance during the lab!
+
+\begin{abstract}
+This experiment investigates the optical properties and stability of a Fabry-Perot resonator using a Helium-Neon laser, and two mirrors. The input beam was characterized using a knife-edge scan to optimize mode-matching with the planar mirror, while a piezoelectric transducer varied the cavity length and position of the curved mirror, to excite different resonance behavior. The cavity stability limit was experimentally confirmed at 30 cm, where transverse modes collapsed as expected given the mirror's radius of curvature. Although calculations based on mirror reflectivity predicted a finesse of 80, measured values varied significantly (between 30 and 240), indicating the system's high sensitivity to alignment. Finally, spectral linewidth measurements were found to be limited by the resolution of the instrument rather than the laser source itself. These results demonstrate the practical challenges of mode-matching and alignment in high-finesse interferometry.
+\end{abstract}
+% One paragraph, 100-150 words. No citations.
+
+\newpage
+
+% --- PAGE 2: RESEARCH NOTE ---
+\setcounter{page}{1} % Start page count here
+\section*{Research Note}
+The experimental setup consists of a Fabry-Perot cavity formed by a flat mirror and a curved mirror with a radius of curvature of 30 cm. This geometry is very sensitive to cavity length, and the modes that exist in the cavity are Hermite-Gaussian (HG) and Laguerre-Gaussian (LG) modes given that the incident beam is a Gaussian beam. The resonance frequencies of these modes are given by the formula:
+\begin{equation}
+    \nu_q = q \nu_{\text{FSR}} + (m + l + 1) \frac{\Delta \xi}{\pi}{\nu_\text{FSR}}
+\end{equation}
+$\Delta \xi$ is the Gouy phase shift. The Gouy phase shift is impacted by the length of the cavity. This means that as we change the cavity length, different modes are excited and we can observe different patterns on the camera. Figure~\ref{fig:mode_gallery} shows the captured modes for both the short cavity (L=12 cm) and the long cavity (L=27 cm). The short cavity favoured lower number modes, while the long cavity was closer to the instability limit and higher order modes were more easily excited.
+
+\begin{figure}[!h]
+    \centering
+    
+    % --- ROW 1 ---
+    % 1. Short TEM00
+    \begin{subfigure}[b]{0.17\textwidth}
+        \centering
+        \squareimage{Captured_Modes/12cm_00_frame48.png}
+        \caption*{\textcolor{shortColor}{\textbf{TEM\textsubscript{00}}}}
+    \end{subfigure}
+    % 2. Short H10
+    \begin{subfigure}[b]{0.17\textwidth}
+        \centering
+        \squareimage{Captured_Modes/12cm_H10_frame50.png}
+        \caption*{\textcolor{shortColor}{\textbf{HG\textsubscript{10}}}}
+    \end{subfigure}
+    % 3. Short L10
+    \begin{subfigure}[b]{0.17\textwidth}
+        \centering
+        \squareimage{Captured_Modes/12cm_L10_frame62.png}
+        \caption*{\textcolor{shortColor}{\textbf{LG\textsubscript{10}}}}
+    \end{subfigure}
+    % 4. Short L11
+    \begin{subfigure}[b]{0.17\textwidth}
+        \centering
+        \squareimage{Captured_Modes/12cm_L11_frame63.png}
+        \caption*{\textcolor{shortColor}{\textbf{LG\textsubscript{11}}}}
+    \end{subfigure}
+    % 5. Short L20
+    \begin{subfigure}[b]{0.17\textwidth}
+        \centering
+        \squareimage{Captured_Modes/12cm_L20_frame56.png}
+        \caption*{\textcolor{shortColor}{\textbf{LG\textsubscript{20}}}}
+    \end{subfigure}
+
+    % --- ROW 2 ---
+    % 6. Short L21
+    \begin{subfigure}[b]{0.17\textwidth}
+        \centering
+        \squareimage{Captured_Modes/12cm_L21_frame114.png}
+        \caption*{\textcolor{shortColor}{\textbf{LG\textsubscript{21}}}}
+    \end{subfigure}
+    % 7. Long TEM00
+    \begin{subfigure}[b]{0.17\textwidth}
+        \centering
+        \squareimage{Captured_Modes/27cm_00_frame170.png}
+        \caption*{\textcolor{longColor}{\textbf{TEM\textsubscript{00}}}}
+    \end{subfigure}
+    % 8. Long H01
+    \begin{subfigure}[b]{0.17\textwidth}
+        \centering
+        \squareimage{Captured_Modes/27cm_H01_frame58.png}
+        \caption*{\textcolor{longColor}{\textbf{HG\textsubscript{01}}}}
+    \end{subfigure}
+    % 9. Long H02
+    \begin{subfigure}[b]{0.17\textwidth}
+        \centering
+        \squareimage{Captured_Modes/27cm_H02_frame258.png}
+        \caption*{\textcolor{longColor}{\textbf{HG\textsubscript{02}}}}
+    \end{subfigure}
+    % 10. Long L10
+    \begin{subfigure}[b]{0.17\textwidth}
+        \centering
+        \squareimage{Captured_Modes/27cm_L10_frame63.png}
+        \caption*{\textcolor{longColor}{\textbf{LG\textsubscript{10}}}}
+    \end{subfigure}
+    % --- ROW 3 ---
+    % 11. Long L11
+    \begin{subfigure}[b]{0.17\textwidth}
+        \centering
+        \squareimage{Captured_Modes/27cm_L11_frame67.png}
+        \caption*{\textcolor{longColor}{\textbf{LG\textsubscript{11}}}}
+    \end{subfigure}
+    % 12. Long L20
+    \begin{subfigure}[b]{0.17\textwidth}
+        \centering
+        \squareimage{Captured_Modes/27cm_L20_frame0.png}
+        \caption*{\textcolor{longColor}{\textbf{LG\textsubscript{20}}}}
+    \end{subfigure}
+    % 13. Long L21
+    \begin{subfigure}[b]{0.17\textwidth}
+        \centering
+        \squareimage{Captured_Modes/27cm_L21_frame197.png}
+        \caption*{\textcolor{longColor}{\textbf{LG\textsubscript{21}}}}
+    \end{subfigure}
+    % 14. Long L30
+    \begin{subfigure}[b]{0.17\textwidth}
+        \centering
+        \squareimage{Captured_Modes/27cm_L30_frame15.png}
+        \caption*{\textcolor{longColor}{\textbf{LG\textsubscript{30}}}}
+    \end{subfigure}
+    % 15. Empty Slot (to fill the row)
+    \begin{subfigure}[b]{0.17\textwidth}
+        % Empty
+    \end{subfigure}
+
+    \caption{Recorded transverse cavity modes. \textcolor{shortColor}{\textbf{Red}} was Short Cavity ($L=12$ cm) and \textcolor{longColor}{\textbf{Blue}} was Long Cavity ($L=27$ cm). The longer cavity had higher order modes excited due to being closer to the stability limit. The shorter cavity had stronger lower order modes.}
+\label{fig:mode_gallery}
+\end{figure}
+
+\newpage
+
+% --- PAGE 3+: EXPERIMENTS ---
+% Section titles match Manual2025_Cavity.pdf
+
+\section*{Experiments}
+
+% 2.3.1 Mirror Reflectivity ---
+\section{Mirror Reflectivity}
+\begin{labquestions}
+    \required{A} % Red Question
+    Using the power meter to measure the incident power and then the reflected and transmitted power by the mirrors I was able to calculate the reflectivity and transmissivity of each mirror. My raw measurements were:
+    
+    \begin{table}[h]
+        \centering
+        \small 
+        \caption{Measured optical power and calculated coefficients for the cavity mirrors.}
+        \begin{tabular}{l c c c c c}
+            \toprule
+            \textbf{Mirror} & $\mathbf{P_{inc}}$ ($\mu$W) & $\mathbf{P_{ref}}$ ($\mu$W) & $\mathbf{P_{trans}}$ ($\mu$W) & \textbf{Refl.} (\%) & \textbf{Trans.} (\%) \\
+            \midrule
+            1 & 116.1 & 113.4 & 2.3 & 97.70 & 1.98 \\
+            2 & 112.7 & 106.7 & 2.9 & 94.68 & 2.57 \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+
+    The reflectivity and transmissivity coefficients of mirror 1 sum to approximately 99.7\%, while for mirror 2 they sum to approximately 97.25\%. The plane mirror does not cause significant scattering losses, while the curved mirror seems to have more significant losses, possibly due to the power meter not being placed at its focal point.
+
+    \required{B} % Red Question
+    Following equation D.12 from the lab manual, the reflectivity coefficients can be used to calculate the expected finesse of the cavity:
+    \begin{equation}
+        \mathcal{F} = \frac{\pi (R_1 R_2)^{1/4}}{1 - \sqrt{R_1 R_2}} = \frac{\pi (0.9767 \times 0.9468)^{1/4}}{1 - \sqrt{0.9767 \times 0.9468}} \approx 80.30
+    \end{equation}
+
+    \required{C} % Red Question
+    From Appendix D of the lab manual, the free spectral range (FSR) of the 15cm cavity is:
+    \begin{equation}\label{eqn: Finesse}
+        \nu_\text{FSR} = \frac{c_0}{2L} = \frac{3 \times 10^8 \text{ m/s}}{2 \times 0.15 \text{ m}} =  999.70\text{ MHz}
+    \end{equation}
+
+    The expected linewidth of the cavity can then be calculated using the finesse:
+    \begin{equation}
+        \nu_{\text{FWHM}} = \frac{\nu_\text{FSR}}{\mathcal{F}} = \frac{999.70 \text{ MHz}}{80.30} \approx 12.45 \text{ MHz}
+    \end{equation}
+    The expected cavity FSR in wavelength units is:
+    \begin{equation}
+        \lambda_\text{FSR} = \frac{\lambda^2}{2L} = \frac{(632.8 \text{ nm})^2}{2 \times 0.15 \text{ m}} \approx 0.0013 \text{ nm}
+    \end{equation}
+
+    From Equation D.9 in the lab manual, the expected linewidth for the wavelength is calculated as:
+    \begin{equation}
+        \lambda_{\text{FWHM}} = \frac{\lambda^2}{2LF} = \frac{(632.8 \text{ nm})^2}{2 \times 0.15 \text{ m} \times 80.30} \approx 1.662 \times 10^{-5} \text{ nm}
+    \end{equation}
+    Using units of frequency in this context seems to be more appropriate given that the numbers are reasonable in the MGHz range, while the wavelength units are in the order of $10^{-5}$ nm, which is not very intuitive. However, given that we are discussing cavity lengths and matching modes based on wavelength inside of a chosen cavity length, I think that the wavelength units make more intuitive sense. 
+
+    Given that we are varying the cavity length using a PZT, I expect the FWHM of the resonance peaks in terms of cavity length to be:
+    \begin{equation}
+        \Delta L_{\text{FWHM}} = \frac{\lambda}{2F} = \frac{632.8 \text{ nm}}{2 \times 80.30} \approx 3.94 \text{ nm}
+    \end{equation}
+
+    \required{D} % Red Question
+    If the mirrors get dirty, and the reflectivity decreases, the finesse of the cavity will also decrease as seen in Equation~\ref{eqn: Finesse}. This will lead to a broader linewidth. The FSR will remain unchanged as it only depends on the cavity length and refractive index, but the resonance peaks will become less sharp.
+\end{labquestions}
+
+% 2.3.2 Laser Beam Radius [cite: 353]
+\section{Laser Beam Radius}
+
+\begin{labquestions}
+    \required{A} % Red Question
+    \begin{figure}[bt]
+        \centering
+        \begin{subfigure}[b]{0.49\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{figures/KnifeEdgeScan_With_Lens_Kris2026-01-21_11-47-53.png}
+            \caption{The results of the knife edge scan using a 10\% and 90\% scheme show that the beam waist is approximately 0.2897 mm.}
+            \label{fig: knife_edge_scan_10_90}
+        \end{subfigure}
+        \hfill
+        \begin{subfigure}[b]{0.49\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{figures/Knife_Fitted.png}
+            \caption{The results of the knife edge scan using an error function fit show that the beam waist is approximately 0.2842 mm.}
+            \label{fig: knife_edge_scan_error_fit}
+        \end{subfigure}
+        \caption{The results of the knife edge scan using different methods to determine the beam waist. The 10\%-90\% and 20\%-80\% schemes yield consistent results, which matched the error function fit. The consistency between methods confirms that the beam is approximately Gaussian and the 10-90 approximation is valid for this setup.}
+            \label{fig: knife_edge_scan_comparison}
+    \end{figure}
+
+    As shown in Figure~\ref{fig: knife_edge_scan_comparison}, a 10\% and 90\% scheme was used to determine the beam waist at the focal point of the lens. The beam waist was calculated to be approximately 0.2897 mm. A similar figure was created using a 20\% and 80\% scheme, yielding a beam waist of approximately 0.2872 mm. Both methods yield consistent results, indicating a beam waist of around 0.289 mm.
+
+    \required{B} % Red Question
+    Using an error function fit to the knife edge scan data, the beam waist was found to be 0.2842 mm. This is in good agreement with the values obtained from the 10\%-90\% and 20\%-80\% methods, confirming what I observed in part A.
+
+    \required{C} % Red Question
+    Given that I am measuring the beam waist at the focal point of a lens, I expect the measured beam waist to be smaller than the original beam waist before the lens. From lecture we derived that the beam waist at the focus of a lens is given by:
+    \begin{equation}
+        w_0' = \frac{\lambda f}{\pi w_0}
+    \end{equation}\label{eqn: beam_waist}
+    And so the theoretical focused beam waist is: $w_0' = \frac{632.8 \text{ nm} \times 50 \text{ cm}}{\pi \times 0.6 \text{ mm}} =  0.1679\text{ mm}$. 
+
+    \required{D} % Red Question
+    The theoretical value is much smaller than the measured value, and the discrepancy is likely due to the imprecise measurement of the knife edge position, as the 50cm focal length was estimated with a meter stick and not measured exactly. Given that I am within the same order of magnitude, I consider this to be reasonable agreement for the beam waist, accounting for the fact that we were likely not measuring the waist at the exact focal point of the lens.
+
+    \bonus{i} % Blue Bonus Question
+    A knife edge scan without the lens yielded a beam waist of approximately 0.48 mm using an error function fit. This value is smaller than the given beam waist of 0.6 mm, and partially explains why the measured beam waist with the lens was larger than the theoretical value. Using this beam waist in Equation~\ref{eqn: beam_waist}, the theoretical focused beam waist becomes $w_0' =0.2014\text{mm}$, which is slightly closer to the measured value, but still off by 30\%.
+\end{labquestions}
+
+\section{Mode Matching}
+\begin{labquestions}
+    \required{A} % Red Question
+    \begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[scale=0.75]
+        % --- M1 (Flat Mirror) ---
+        % Drawn as a vertical black line at x=0
+        \draw[thick, black] (0,-1.5) -- (0,1.5);
+        \node[above] at (0, 1.5) {M1};
+        
+        % --- Wavefronts (Red) ---
+        % A loop to draw increasing curvature as we move right
+        % \x is the x-position
+        % \b is the "bend" amount (curvature)
+        \foreach \x/\b in {0.5/0, 1.2/5, 2.0/10, 2.8/15, 3.6/20, 4.4/25, 5.2/30} {
+            \draw[red, thick] (\x, -1.2) to[bend right=\b] (\x, 1.2);
+        }
+
+        % --- M2 (Spherical Mirror) ---
+        % Drawn as a curved black line at x=6
+        \draw[thick, black] (6.0, -1.5) to[bend right=35] (6.0, 1.5);
+        \node[above] at (6.2, 1.5) {M2: R=30};
+    \end{tikzpicture}
+    \caption{Sketch of the phase fronts in the cavity. For stable resonance, the wavefront curvature at M2 must match the mirror's radius of curvature ($R$), while the flat mirror M1 requires a flat wavefront.}
+     \label{fig:mode_matching}
+\end{figure}
+   The focus of the beam needs to be on the plane of the flat mirror M1, so that the wavefronts are flat at that point. As the beam propagates towards the curved mirror M2, the wavefronts acquire curvature. For stable resonance, the curvature of the wavefronts at M2 must match the radius of curvature of the mirror (R=30 cm).
+
+    \required{B} % Red Question
+    To best mode match with the cavity, the HeNe beam should focus at the plane of the flat mirror (M1). This means that M1 should be positioned 50cm from the focusing lens. This is done so that the plane wavefront condition at M1 is satisfied.
+    \required{C} % Red Question
+    For ideal mode matching, the beam waist should be set up such that the wavefront curvature at M2 matches its radius of curvature (R=30 cm). The radius of curvature of a Gaussian beam is given by:
+    \begin{equation}
+        R(z) = z \left[ 1 + \left( \frac{z_0}{z} \right)^2 \right]
+    \end{equation}\label{eqn: radius_of_curvature}
+    where $z_0$ is given by:
+    \begin{equation}
+        z_0 = \frac{\pi w_0^2}{\lambda}
+    \end{equation}\label{eqn: rayleigh_range}
+    The ideal beam waist is given by rearranging Equation~\ref{eqn: radius_of_curvature} to solve for $w_0$:
+    \begin{equation}
+        w_0 = \sqrt{\frac{\lambda}{\pi} \sqrt{z(R - z)}}
+    \end{equation}\label{eqn: ideal_beam_waist}
+    Given that the focus of the beam is at M1, and it was calculated earlier, rather than finding an ideal beam waist based on the cavity length ($z$), it makes more sense to find the ideal cavity length based on my available beam waist, and set up the cavity accordingly.
+
+    However, for the purposes of answering the lab question, using a cavity distance of $z = $ 15cm, the ideal beam waist is calculated to be approximately 0.174 mm.
+
+    \required{D} % Red Question
+
+    In Lecture 3 we derived a formula for focusing a beam using a lens:
+    \begin{equation}
+        w_{\text{in}} = \frac{\lambda f}{\pi w_0}
+    \end{equation}\label{eqn: beam_waist_after_lens}
+    This can be rearranged to solve for the focal length required to achieve a desired beam waist:
+    \begin{equation}
+        f = \frac{\pi w_0 w_{\text{in}}}{\lambda}
+    \end{equation}\label{eqn: focal_length_required}
+    Using the ideal expected values and the given input beam waist of 0.6 mm, the required focal length is calculated as:
+    \begin{equation}
+        f = \frac{\pi \times 0.174 \text{ mm} \times 0.6 \text{ mm}}{632.8 \text{ nm}} \approx 518 \text{ mm}
+    \end{equation}
+    This is why the given lens in the lab is a 50 cm focal length lens, as it is close to the calculated ideal focal length of 518 mm. This also confirms that the cavity length should be set to approximately 15 cm for ideal mode matching.
+
+    \required{E}
+    The addition of M1 does not vary the beam path as the mirror is flat and the waves continue to propagate as Gaussian waves. The transmission power decreases slightly due to absorption and scattering losses at the mirror surface, but the overall beam profile follows the Gaussian beam profile after the mirror. Starting as plane waves at M1, and then curving as they propagate.
+
+    \required{F}
+    The addition of M2 alters the beam path as its curved surface refocuses the light towards it's focal point. The curved mirror introduces interference effects, as the reflected waves can interfere constructively or destructively depending on the cavity length. This leads to resonance conditions where certain cavity lengths allow for stable standing wave patterns, while others do not. The transmitted power will vary significantly based on whether the cavity is on or off resonance, with higher transmission occurring at resonance due to constructive interference. Poor alignment of the mirrors can lead to the modes not matching and there being no resonance, which would result in very low transmitted power.
+\end{labquestions}
+
+\section{Cavity Scanning}
+\begin{labquestions}
+    \required{A} % Red Question
+    When we begin the PZT scanning process, we observe periodic peaks in the transmitted power. As the cavity length is varied, these peaks correspond to resonance conditions and modes where constructive interference occurs, and the transmitted power is maximized. There are large initial peaks, and then smaller peaks, which correspond to different modes of the cavity.
+    \required{B} % Red Question
+    The PZT spec sheet indicates that the PZT shifts 6.1 $\pm$ 1.5 $\mu$m/100V. Our laser has a wavelength of 632.8 nm, and so a half period shift of 316.4 nm requires a voltage change of approximately 5.19 V. This means that for every 5.19 V change in the PZT voltage, we should observe one resonance peak in the transmitted power.
+
+    \required{C} % Red Question
+    \begin{figure}[bt]
+        \centering
+        % First Subfigure
+        \begin{subfigure}[b]{0.48\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{figures/Short Cavity - Scope Trace.png}
+            \caption{12 cm cavity scan trace.}
+            \label{fig:cavity_scan_short}
+        \end{subfigure}
+        \hfill % Adds flexible space between the images
+        % Second Subfigure
+        \begin{subfigure}[b]{0.48\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{figures/Long Cavity - Scope Trace.png}
+            \caption{27 cm cavity scan trace.}
+            \label{fig:cavity_scan_long}
+        \end{subfigure}
+        
+        \caption{Oscilloscope traces of transmitted power (orange) and PZT voltage (blue) for (a) a short cavity and (b) a long cavity configuration. The smaller peaks correspond to higher order modes. The spacing between the largest peaks corresponds to a half wavelength shift in the cavity length. The longer cavity clearly shows a more periodic pattern of peaks, while the shorter cavity has less clear periodicity.}
+        \label{fig:cavity_scans}
+    \end{figure}
+    The two different scans of Figure~\ref{fig:cavity_scans} vary primarily in the spacing and quantity of the transverse modes. The short cavity has a similar transmission for each mode, and has less clear periodicity of the fundamental mode, whereas the long cavity has a more clear repeating pattern of large peaks, followed by smaller peaks for higher order modes. The modes are also more closely spaced in the long cavity.
+
+    \bonus{i}
+    Each repetition of the largest peak corresponds to a half-wavelength shift in the cavity length. Using the collected scans from the long cavity, I found that the pattern repeats at PZT voltages of 12.6V, 16.8V, 21.4, 25.8V. This means that on average the supplied voltage for a half wavelength shift is 4.4V. This is lower than the specified 5.19V from the spec sheet.
+\end{labquestions}
+
+\section{Cavity Modes}
+
+\begin{figure}[bt]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/Modes_12cm_Square.png}
+        \caption{$L=12$ cm}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/Modes_27cm_Square.png}
+        \caption{$L=27$ cm}
+    \end{subfigure}
+    \caption{Observed modes for 12cm and 27cm cavity lengths.}
+    \label{fig:modes}
+\end{figure}
+
+\begin{labquestions}
+    \required{A} % Red Question
+    Figure~\ref{fig:modes} shows the observed modes for cavity lengths of 12cm and 27cm. I was able to observe mostly Laguerre-Gaussian modes, and had more for the longer cavity length.
+    
+    \required{B}
+    The largest transverse mode that I observed was the TEM30 mode for the 27cm cavity. 
+
+    \required{C}
+    We see multiple peaks that repeat periodically, because there are multiple transverse modes that can resonate in the cavity, and the resonant condition of $L = q(\lambda / 2)$ is periodic. The largest peaks correspond to the fundamental mode (TEM00), while the smaller peaks correspond to higher order transverse modes. The fundamental mode has the highest transmission because the mode is a Gaussian and is well mode-matched to the cavity by the focusing lens. The input beam is the TEM00 mode, and so there is a strong overlap between the input beam and the fundamental mode of the cavity, leading to efficient coupling and high transmission.
+
+    \required{D}
+    Different modes have different diffraction losses and Gouy phase shifts, which impact at what length they resonate. The phase shift means that the plane-wave approximation is slightly off, and so the resonance condition is not exactly $L = q(\lambda / 2)$, and thus the higher order modes resonate at slightly different cavity lengths.
+
+    \bonus{i}
+    The longer cavity has more visible transverse modes. This is because as the cavity length increases, the coupling between the input beam and the fundamental mode becomes less efficient, and more power is coupled into higher order modes.
+\end{labquestions}
+
+\section{Cavity Finesse}
+\begin{labquestions}
+        \required{A}
+        \begin{figure}[bt]
+            \centering
+            \includegraphics[width=1.0\textwidth]{figures/Cavity_Analysis_29.5cm.png}
+            \caption{FSR and FWHM measurements were taken by finding the time between fundamental modes, and measuring the FWHM of the fundamental mode, once the baseline offset was subtracted.}
+            \label{fig:finesse_fit}
+        \end{figure}
+
+        \begin{table}[bt]
+        \centering
+        \caption{Summary of Finesse measurements for varying cavity lengths. FSR is measured in milliseconds and FWHM in microseconds.}
+        \label{tab:finesse_data}
+        \begin{tabular}{|c|c|c|c|}
+            \hline
+            \textbf{Cavity Length (cm)} & \textbf{$t_{period}$ (ms)} & \textbf{$t_{\text{FWHM}}$ ($\mu$s)} & \textbf{Finesse} \\
+            \hline
+            2.50   & 2.2030 & 9.2  & 239.46 \\
+            7.00   & 1.8090 & 13.6 & 133.01 \\
+            9.00   & 2.2360 & 13.0 & 172.00 \\
+            12.50  & 2.2380 & 19.6 & 114.18 \\
+            15.75  & 0.7453 & 13.6 & 54.80  \\
+            18.00  & 0.7290 & 22.0 & 33.14  \\
+            20.50  & 0.6710 & 13.0 & 51.62  \\
+            21.50  & 0.7417 & 11.6 & 63.94  \\
+            \hline
+        \end{tabular}
+    \end{table}
+    Apart from some discrepancies, the period of the peaks for the first mode was consistent both above and below the 15cm mark, but these ranges had different average periods. Below 15cm, we see arond 2ms between peaks, while above 15cm we see around 0.7ms between peaks. I expected the $t_{period}$ to be the same regardless of cavity length, and am unsure why it is different here. The FWHM measurements were generally around 13 $\mu$s, but I believe this consistency was due to limitations of the scope accuracy. The 18cm and 12.5cm cavity lengths had much higher FWHM values, which could be due to measurement errors in determining the FWHM, and noise during data collection that was computed by my analysis function.
+
+    \required{B}
+    \begin{figure}[bt]
+        \centering
+        \includegraphics[width=0.7\textwidth]{figures/Finesse_vs_Length.png}
+        \caption{The measured finesse values for varying cavity lengths. The expected finesse is around 80, but the measured values vary significantly, likely due to measurement errors and noise in the data.}
+        \label{fig:finesse_vs_length}
+    \end{figure}
+
+    The expected finesse was around 80, and as seen in Figure~\ref{fig:finesse_vs_length}, the measured finesse values vary significantly, with some values being much higher than expected, and some much lower. The finesse appears to be higher for shorter cavity lengths, which could be due to better mode matching at shorter lengths. I expected the finesse to be consistent across cavity lengths from 0 to 30 cm, as this is the stable cavity regime. The discrepancies between finesse values could be due to measurement errors in determining the FWHM, noise in the data, and potential misalignment of the cavity at different lengths.
+
+    \required{C}
+    The expected FSR is computed following Equation~\ref{eqn: Finesse}. For each cavity length, I used the measured finesse to compute the expected FWHM, based on the expected FSR. The expected cavity line width was plotted using the Finesse of 80.30.
+    \begin{figure}[bt]
+        \centering
+        \includegraphics[width=0.7\textwidth]{figures/Linewidth_vs_Length.png}
+        \caption{The measured FWHM values for varying cavity lengths compared to the expected FWHM based on the expected FSR and a finesse of 80.30. The measured values vary significantly, likely due to measurement errors and noise in the data.}
+        \label{fig:linewidth_vs_length}
+    \end{figure}
+    My data does not agree with my expected values, as seen in Figure~\ref{fig:linewidth_vs_length}. Due to the propagation of uncertainties, the poor finesse measurements lead to poor expected FWHM values.
+
+    \required{D}
+    These results show that the spectral linewidth of the HeNe laser is narrower than approximately 10 MHz, but we cannot determine the exact linewidth. The measured linewidths appear to reach a baseline, and this is due to hitting the resolution limit of the cavity, rather than the actual width of the source.
+
+    \bonus{i}
+    \begin{equation}
+        Q = \frac{\nu_0}{\nu_{\text{FWHM}}} = \frac{c_0 / \lambda}{\nu_{\text{FWHM}}} = \frac{3 \times 10^8 \text{ m/s} / 632.8 \text{ nm}}{15 \text{ MHz}} \approx 3.2 \times 10^7
+    \end{equation}
+
+    \bonus{ii}
+    Decay time is given by:
+    \begin{equation}
+        \tau = \frac{Q}{2\pi f} = \frac{3.2 \times 10^7}{440 \text{ Hz}} \approx 11573 \text{ s} \approx 3.2 \text{ hours}
+    \end{equation}
+    A tuning fork with this Q factor is unreasonable, as it would ring for 3.2 hours. This comparison shows that optical cavities are much better at storing energy than mechanical systems.
+
+    \end{labquestions}
+
+    \section{Cavity Stability}
+    \begin{labquestions}
+        \required{A}
+        For stability, $0 \leq (1 - L/R) \leq 1$, which means that $L \leq R = 30 cm$ I was able to show a clear lasing pattern for a cavity length of 29.5 cm, but increasing the size made the cavity unstable, until the tranmission vanished entirely. 
+
+        \required{B}
+        As we increase L towards the instability point, the overall power transmitted decreases, and the spacing between the primary mode and the higher order modes decreases and converges to 0. The modes become less well defined and collapse to a noise floor.
+
+        \required{C}
+        After crossing the instability point, the transmitted power drops towards zero. This is because the cavity can no longer support stable modes, and the light is not constructively interfering to produce resonances. We have exceeded the radius of curvature of the curved mirror, and so the beam diverges too much to be reflected back and forth between the mirrors in a stable manner.
+
+    \end{labquestions}
+
+\end{document}
